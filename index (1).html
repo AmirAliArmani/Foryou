@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>index</title>
+  <style>
+    :root {
+      --bg-base: #060913;
+      --surface: rgba(15, 23, 42, 0.78);
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --soft: #cbd5e1;
+      --orb-1: rgba(34, 211, 238, 0.42);
+      --orb-2: rgba(236, 72, 153, 0.36);
+      --orb-3: rgba(99, 102, 241, 0.3);
+      --btn-grad: linear-gradient(135deg, #22d3ee 0%, #818cf8 50%, #ec4899 100%);
+      --btn-glow: rgba(236, 72, 153, 0.52);
+      --accent: #67e8f9;
+      --accent-soft: rgba(34, 211, 238, 0.15);
+      --hint: #f9a8d4;
+      --shimmer: linear-gradient(110deg, #fde68a 10%, #f9a8d4 40%, #67e8f9 70%, #fde68a 100%);
+    }
+
+    body[data-theme="rose"] {
+      --bg-base: #12060d;
+      --surface: rgba(32, 12, 24, 0.8);
+      --orb-1: rgba(244, 63, 94, 0.44);
+      --orb-2: rgba(251, 146, 60, 0.3);
+      --orb-3: rgba(217, 70, 239, 0.28);
+      --btn-grad: linear-gradient(135deg, #fb7185 0%, #f472b6 50%, #fbbf24 100%);
+      --btn-glow: rgba(244, 63, 94, 0.54);
+      --accent: #fda4af;
+      --accent-soft: rgba(244, 63, 94, 0.16);
+      --hint: #fdba74;
+      --shimmer: linear-gradient(110deg, #fef08a 10%, #fda4af 45%, #fbcfe8 75%, #fef08a 100%);
+    }
+
+    body[data-theme="gold"] {
+      --bg-base: #0b0a06;
+      --surface: rgba(24, 21, 14, 0.82);
+      --orb-1: rgba(245, 158, 11, 0.4);
+      --orb-2: rgba(234, 179, 8, 0.28);
+      --orb-3: rgba(168, 85, 247, 0.22);
+      --btn-grad: linear-gradient(135deg, #fbbf24 0%, #fde047 50%, #f59e0b 100%);
+      --btn-glow: rgba(245, 158, 11, 0.54);
+      --accent: #fcd34d;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --hint: #fde68a;
+      --shimmer: linear-gradient(110deg, #ffffff 10%, #fde047 45%, #fb923c 75%, #ffffff 100%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 42px 42px;
+      transition: background-color 0.35s ease;
+    }
+
+    .hidden { display: none !important; }
+
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.45s ease;
+    }
+    .orb-1 { width: 320px; height: 320px; top: -90px; right: -50px; background: var(--orb-1); }
+    .orb-2 { width: 360px; height: 360px; bottom: -70px; left: -60px; background: var(--orb-2); }
+    .orb-3 { width: 280px; height: 280px; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--orb-3); }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 560px;
+      animation: popIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .wrap-wide { max-width: 660px; }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px;
+      box-shadow: 0 28px 80px -22px rgba(0, 0, 0, 0.85);
+    }
+
+    @media (min-width: 600px) {
+      .card { padding: 34px; }
+    }
+
+    .stack > * + * { margin-top: 20px; }
+    .stack-sm > * + * { margin-top: 10px; }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      padding: 1px;
+      background: var(--btn-grad);
+      flex-shrink: 0;
+    }
+    .brand-icon-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background: #080d1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+
+    h1.title { font-size: 1.35rem; font-weight: 800; line-height: 1.35; }
+    .subtitle { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s, color 0.2s;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+    .label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--soft);
+      margin-bottom: 8px;
+    }
+    .label-muted { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 480px) {
+      .grid-2-resp { grid-template-columns: 1fr; }
+    }
+
+    .pill-btn {
+      padding: 9px 10px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .pill-btn:hover { background: rgba(255, 255, 255, 0.11); }
+    .pill-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #fff;
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .dot-galaxy { background: linear-gradient(135deg, #22d3ee, #ec4899); }
+    .dot-rose { background: linear-gradient(135deg, #fb7185, #fbbf24); }
+    .dot-gold { background: linear-gradient(135deg, #fbbf24, #fef08a); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .chip:hover { background: rgba(255, 255, 255, 0.12); }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 11px 14px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    textarea { resize: none; line-height: 1.75; }
+    input[type="text"]::placeholder, textarea::placeholder { color: #64748b; }
+    input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+
+    .char-count { text-align: left; font-size: 0.72rem; color: #64748b; margin-top: 4px; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-title { font-size: 0.85rem; font-weight: 700; color: #f1f5f9; }
+    .toggle-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .toggle-row input { width: 18px; height: 18px; accent-color: #22d3ee; cursor: pointer; flex-shrink: 0; }
+
+    .btn-yes {
+      background: var(--btn-grad);
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease infinite;
+      color: #060913;
+      font-family: inherit;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+    .btn-yes:hover { box-shadow: 0 0 32px var(--btn-glow); }
+
+    .btn-primary-full {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      font-size: 0.96rem;
+    }
+
+    .divider {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 18px;
+    }
+
+    .status-ok {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    .url-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .url-box input {
+      border: none;
+      background: transparent;
+      padding: 6px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+      direction: ltr;
+    }
+
+    .btn-soft {
+      padding: 8px 13px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .btn-soft:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .btn-wa { background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.35); color: #a7f3d0; }
+    .btn-wa:hover { background: rgba(16, 185, 129, 0.26); }
+    .btn-tg { background: rgba(14, 165, 233, 0.16); border-color: rgba(56, 189, 248, 0.35); color: #bae6fd; }
+    .btn-tg:hover { background: rgba(14, 165, 233, 0.26); }
+
+    .share-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 440px) {
+      .share-grid { grid-template-columns: 1fr 1fr; }
+      .share-grid .preview-span { grid-column: span 2; }
+    }
+
+    /* Recipient View */
+    .recipient-card { text-align: center; padding: 38px 26px; }
+    @media (min-width: 600px) { .recipient-card { padding: 54px 44px; } }
+
+    .sender-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 0.78rem;
+      color: var(--soft);
+      margin-bottom: 18px;
+    }
+
+    .msg-text {
+      font-size: clamp(1.55rem, 5vw, 2.35rem);
+      font-weight: 900;
+      line-height: 1.65;
+      color: #fff;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .hint-text {
+      margin-top: 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--hint);
+      min-height: 24px;
+    }
+
+    .arena {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 28px;
+      min-height: 112px;
+    }
+
+    .btn-choice-yes {
+      padding: 15px 38px;
+      border-radius: 18px;
+      font-size: 1.2rem;
+      box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.6);
+      user-select: none;
+    }
+
+    .btn-choice-no {
+      padding: 15px 32px;
+      border-radius: 18px;
+      font-size: 1.12rem;
+      font-family: inherit;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+    }
+    .btn-choice-no:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .celeb-badge {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: var(--btn-grad);
+      box-shadow: 0 0 55px var(--btn-glow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #060913;
+      margin-bottom: 20px;
+    }
+
+    .shimmer-text {
+      font-size: clamp(1.75rem, 6vw, 2.75rem);
+      font-weight: 900;
+      line-height: 1.4;
+      background: var(--shimmer);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 3s linear infinite;
+    }
+
+    .celeb-sub {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: var(--soft);
+    }
+
+    .back-wrap {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .fab-new {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 30;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .fab-new:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card { max-width: 430px; width: 100%; }
+    .modal-list { padding-right: 18px; font-size: 0.88rem; color: var(--soft); line-height: 1.85; }
+    .modal-list li + li { margin-top: 8px; }
+    code.inline {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      color: var(--accent);
+      font-size: 0.82rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes shakeNo {
+      0%, 100% { margin-right: 0; }
+      25% { margin-right: -10px; }
+      75% { margin-right: 10px; }
+    }
+    .shake-no { animation: shakeNo 0.28s ease; }
+    @keyframes shimmer { to { background-position: 250% center; } }
+  </style>
+</head>
+<body data-theme="galaxy">
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="glow-orb orb-3"></div>
+
+  <canvas id="fxCanvas" class="hidden"></canvas>
+
+  <!-- CREATOR MODE -->
+  <main id="creatorView" class="wrap">
+    <div class="card stack">
+      <div class="header">
+        <div class="brand">
+          <div class="brand-icon">
+            <div class="brand-icon-inner">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <h1 class="title">سازنده پیام بله یا خیر</h1>
+            <p class="subtitle">بدون هیچ فایل خارجی — سریع و آماده اجرا</p>
+          </div>
+        </div>
+        <button id="openHelpBtn" type="button" class="icon-btn" title="راهنما" aria-label="راهنما">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </button>
+      </div>
+
+      <div>
+        <div class="label-muted">رنگ و حال‌وهوای صفحه:</div>
+        <div class="grid-3">
+          <button type="button" class="pill-btn pill-active theme-btn" data-theme-choice="galaxy">
+            <span class="dot dot-galaxy"></span><span>کهکشانی</span>
+          </button>
+          <button type="button" class="pill-btn theme-btn" data-theme-choice="rose">
+            <span class="dot dot-rose"></span><span>رزگلد</span>
+          </button>
+          <button type="button" class="pill-btn theme-btn" data-theme-choice="gold">
+            <span class="dot dot-gold"></span><span>طلایی</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="label-muted">متن‌های آماده:</div>
+        <div class="chips">
+          <button type="button" class="chip preset-btn" data-text="آخر هفته باهام بیای بیرون قهوه بخوریم؟">☕ قرار قهوه</button>
+          <button type="button" class="chip preset-btn" data-text="می‌تونی منو ببخشی و آشتی کنیم؟">🤝 آشتی</button>
+          <button type="button" class="chip preset-btn" data-text="امشب فیلم مورد علاقه‌مون رو با هم ببینیم؟">🎬 فیلم امشب</button>
+        </div>
+      </div>
+
+      <form id="builderForm" class="stack-sm">
+        <div>
+          <label for="messageText" class="label">متنی که طرف مقابل ببینه:</label>
+          <textarea id="messageText" rows="3" maxlength="400" required placeholder="مثلاً: سلام! میای این آخر هفته بریم یه کافه دنج؟"></textarea>
+          <div id="charCount" class="char-count">0 / 400</div>
+        </div>
+
+        <div class="grid-2 grid-2-resp">
+          <div>
+            <label for="senderName" class="label">از طرف (اختیاری)</label>
+            <input id="senderName" type="text" maxlength="40" placeholder="مثلاً: امیرعلی" />
+          </div>
+          <div>
+            <label for="celebrateText" class="label">پیام بعد از «بله»</label>
+            <input id="celebrateText" type="text" maxlength="120" value="یوهوو! بهترین انتخاب دنیا ✨" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="yesLabel" class="label">دکمه مثبت</label>
+            <input id="yesLabel" type="text" maxlength="24" value="بله" />
+          </div>
+          <div>
+            <label for="noLabel" class="label">دکمه منفی</label>
+            <input id="noLabel" type="text" maxlength="24" value="خیر" />
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <div>
+            <div class="toggle-title">فرار بازیگوشانه دکمه خیر</div>
+            <div class="toggle-sub">علاوه بر کوچیک شدن، کمی هم جابه‌جا بشه</div>
+          </div>
+          <input id="dodgeToggle" type="checkbox" />
+        </label>
+
+        <button type="submit" class="btn-yes btn-primary-full" style="margin-top: 14px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          <span>ساخت لینک اختصاصی</span>
+        </button>
+      </form>
+
+      <div id="linkResult" class="hidden divider stack-sm">
+        <div class="status-ok">✓ لینک اختصاصی آماده است!</div>
+
+        <div class="url-box">
+          <input id="generatedUrl" type="text" readonly />
+          <button id="copyLinkBtn" type="button" class="btn-soft">کپی</button>
+        </div>
+
+        <div class="share-grid">
+          <button id="previewAsRecipientBtn" type="button" class="btn-soft preview-span">👁 پیش‌نمایش</button>
+          <a id="whatsappShareBtn" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn-soft btn-wa">واتساپ</a>
+          <a id="telegramShareBtn" href="https://t.me/" target="_blank" rel="noopener noreferrer" class="btn-soft btn-tg">تلگرام</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RECIPIENT MODE -->
+  <main id="recipientView" class="hidden wrap wrap-wide">
+    <div id="questionCard" class="card recipient-card">
+      <div id="senderBadgeWrap" class="hidden">
+        <span class="sender-badge">
+          <span id="displaySender"></span>
+        </span>
+      </div>
+
+      <p id="displayMessage" class="msg-text"></p>
+      <p id="playfulHint" class="hidden hint-text"></p>
+
+      <div class="arena">
+        <button id="yesBtn" type="button" class="btn-yes btn-choice-yes">بله</button>
+        <button id="noBtn" type="button" class="btn-choice-no">خیر</button>
+      </div>
+    </div>
+
+    <div id="celebrateCard" class="hidden card recipient-card">
+      <div class="celeb-badge">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6L12 2z" />
+        </svg>
+      </div>
+      <h2 id="displayCelebrate" class="shimmer-text"></h2>
+      <p id="celebrateSub" class="hidden celeb-sub"></p>
+      <div style="margin-top: 26px;">
+        <button id="moreSparklesBtn" type="button" class="btn-yes btn-choice-yes" style="font-size: 0.95rem; padding: 12px 26px;">
+          اکلیل بیشتر ✨
+        </button>
+      </div>
+    </div>
+
+    <div id="previewControls" class="hidden back-wrap">
+      <button id="backToCreatorBtn" type="button" class="btn-soft">بازگشت به ویرایشگر</button>
+    </div>
+  </main>
+
+  <button id="createOwnBtn" type="button" class="hidden fab-new" title="ساخت پیام جدید" aria-label="ساخت پیام جدید">+</button>
+
+  <!-- HELP MODAL -->
+  <div id="helpModal" class="hidden modal-bg" role="dialog" aria-modal="true">
+    <div class="card modal-card stack-sm">
+      <div class="header">
+        <h2 style="font-size: 1.05rem; font-weight: 800;">نکته درباره باز شدن سریع</h2>
+        <button id="closeHelpBtn" type="button" class="icon-btn" aria-label="بستن">✕</button>
+      </div>
+      <ol class="modal-list">
+        <li>این نسخه کاملاً خودکفا است و به هیچ سایت خارجی برای فونت، استایل یا افکت اکلیلی وابسته نیست.</li>
+        <li>فایل را با نام <code class="inline">index.html</code> روی گیت‌هاب یا هر هاست دیگری جایگزین نسخه قبلی کن تا روی اینترنت‌های ضعیف هم فوری باز شود.</li>
+      </ol>
+      <button id="closeHelpBtn2" type="button" class="btn-soft" style="width: 100%; padding: 11px;">متوجه شدم</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden toast"></div>
+
+  <script>
+    const DEFAULT_YES = "بله";
+    const DEFAULT_NO = "خیر";
+    const DEFAULT_CELEB = "یوهوو! بهترین انتخاب دنیا ✨";
+
+    const PLAYFUL_HINTS = [
+      "مطمئنی؟ دوباره فکر کن 😉",
+      "انگار دستت اشتباهی خورد رو خیر!",
+      "دکمه بله خیلی قشنگ‌تر و بزرگ‌تره ها ✨",
+      "جواب خیر توی سیستم ثبت نمیشه 😅",
+      "هرچی بزنی خیر، کوچیک‌تر میشه!",
+      "دیگه وقتشه بله رو بزنی، نه؟ 💖",
+      "فقط یه کلیک تا اکلیلی شدن کل صفحه مونده!"
+    ];
+
+    const THEME_COLORS = {
+      galaxy: ["#22d3ee", "#f472b6", "#fde047", "#a78bfa", "#ffffff"],
+      rose: ["#fb7185", "#f472b6", "#fde68a", "#fdba74", "#ffffff"],
+      gold: ["#fbbf24", "#fde047", "#f59e0b", "#fef9c3", "#ffffff"]
+    };
+
+    let selectedTheme = "galaxy";
+    let noClicks = 0;
+    let currentPayload = null;
+    let toastTimer = null;
+
+    // Pure Canvas FX (Glitter + Confetti — zero external CDN)
+    let fxAnimId = null;
+    let stars = [];
+    let confettiPieces = [];
+
+    function applyTheme(theme) {
+      const valid = ["galaxy", "rose", "gold"].includes(theme) ? theme : "galaxy";
+      selectedTheme = valid;
+      document.body.setAttribute("data-theme", valid);
+      document.querySelectorAll(".theme-btn").forEach((b) => {
+        b.classList.toggle("pill-active", b.dataset.themeChoice === valid);
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    function encodePayload(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodePayload(str) {
+      const pad = str.length % 4 === 0 ? "" : "=".repeat(4 - (str.length % 4));
+      const b64 = str.replace(/-/g, "+").replace(/_/g, "/") + pad;
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function resizeCanvas() {
+      const c = document.getElementById("fxCanvas");
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+    }
+
+    function stopFx() {
+      if (fxAnimId) {
+        cancelAnimationFrame(fxAnimId);
+        fxAnimId = null;
+      }
+      stars = [];
+      confettiPieces = [];
+      document.getElementById("fxCanvas").classList.add("hidden");
+    }
+
+    function spawnConfettiBurst(originXRatio, originYRatio, count, spreadRad) {
+      const c = document.getElementById("fxCanvas");
+      const colors = THEME_COLORS[selectedTheme] || THEME_COLORS.galaxy;
+      const ox = c.width * originXRatio;
+      const oy = c.height * originYRatio;
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * spreadRad;
+        const speed = 5 + Math.random() * 11;
+        confettiPieces.push({
+          x: ox,
+          y: oy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1,
+          decay: 0.008 + Math.random() * 0.008
+        });
+      }
+    }
+
+    function fireConfetti() {
+      spawnConfettiBurst(0.5, 0.58, 95, Math.PI * 0.9);
+      setTimeout(() => {
+        spawnConfettiBurst(0.12, 0.65, 55, Math.PI * 0.7);
+        spawnConfettiBurst(0.88, 0.65, 55, Math.PI * 0.7);
+      }, 220);
+    }
+
+    function startFx() {
+      const c = document.getElementById("fxCanvas");
+      const ctx = c.getContext("2d");
+      c.classList.remove("hidden");
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      const colors = THEME_COLORS[selectedTheme] || THEME_COLORS.galaxy;
+      const count = Math.min(180, Math.floor((window.innerWidth * window.innerHeight) / 6000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        r: 1.5 + Math.random() * 4.2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.03 + Math.random() * 0.06,
+        vy: 0.35 + Math.random() * 1.4,
+        vx: (Math.random() - 0.5) * 0.7,
+        isStar: Math.random() > 0.28
+      }));
+
+      function drawStar(cx, cy, outerR, color, alpha) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
+          ctx.lineTo(Math.cos(a + Math.PI / 4) * (outerR * 0.28), Math.sin(a + Math.PI / 4) * (outerR * 0.28));
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        for (const p of stars) {
+          p.phase += p.speed;
+          p.y += p.vy;
+          p.x += p.vx;
+          if (p.y > c.height + 12) { p.y = -10; p.x = Math.random() * c.width; }
+          if (p.x > c.width + 12) p.x = -10;
+          if (p.x < -12) p.x = c.width + 10;
+
+          const alpha = 0.22 + 0.78 * Math.abs(Math.sin(p.phase));
+          if (p.isStar) {
+            drawStar(p.x, p.y, p.r * (0.7 + 0.7 * alpha), p.color, alpha);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 0.58, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        for (let i = confettiPieces.length - 1; i >= 0; i--) {
+          const k = confettiPieces[i];
+          k.x += k.vx;
+          k.y += k.vy;
+          k.vy += 0.24;
+          k.vx *= 0.99;
+          k.rot += k.vrot;
+          k.life -= k.decay;
+          if (k.life <= 0 || k.y > c.height + 20) {
+            confettiPieces.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(k.x, k.y);
+          ctx.rotate(k.rot);
+          ctx.globalAlpha = Math.max(0, k.life);
+          ctx.fillStyle = k.color;
+          ctx.fillRect(-k.w / 2, -k.h / 2, k.w, k.h);
+          ctx.restore();
+        }
+
+        fxAnimId = requestAnimationFrame(tick);
+      }
+
+      if (fxAnimId) cancelAnimationFrame(fxAnimId);
+      fireConfetti();
+      tick();
+    }
+
+    function openRecipientMode(payload, fromCreator) {
+      currentPayload = payload;
+      noClicks = 0;
+      applyTheme(payload.t || "galaxy");
+
+      document.getElementById("creatorView").classList.add("hidden");
+      document.getElementById("recipientView").classList.remove("hidden");
+      document.getElementById("questionCard").classList.remove("hidden");
+      document.getElementById("celebrateCard").classList.add("hidden");
+      document.getElementById("previewControls").classList.toggle("hidden", !fromCreator);
+      document.getElementById("createOwnBtn").classList.toggle("hidden", fromCreator);
+
+      document.getElementById("displayMessage").textContent = payload.m || "";
+      document.getElementById("displayCelebrate").textContent = payload.c || DEFAULT_CELEB;
+
+      const senderWrap = document.getElementById("senderBadgeWrap");
+      const senderEl = document.getElementById("displaySender");
+      const celebSub = document.getElementById("celebrateSub");
+      if (payload.f && payload.f.trim()) {
+        senderWrap.classList.remove("hidden");
+        senderEl.textContent = "از طرف " + payload.f.trim();
+        celebSub.classList.remove("hidden");
+        celebSub.textContent = "پیام از طرف " + payload.f.trim();
+      } else {
+        senderWrap.classList.add("hidden");
+        celebSub.classList.add("hidden");
+      }
+
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const hint = document.getElementById("playfulHint");
+
+      yesBtn.textContent = payload.y || DEFAULT_YES;
+      noBtn.textContent = payload.n || DEFAULT_NO;
+      yesBtn.style.transform = "scale(1)";
+      yesBtn.style.boxShadow = "";
+      noBtn.style.transform = "translate(0px, 0px) scale(1)";
+      noBtn.style.opacity = "1";
+      hint.classList.add("hidden");
+      hint.textContent = "";
+      stopFx();
+    }
+
+    function openCreatorMode() {
+      stopFx();
+      document.getElementById("recipientView").classList.add("hidden");
+      document.getElementById("createOwnBtn").classList.add("hidden");
+      document.getElementById("creatorView").classList.remove("hidden");
+    }
+
+    // Bindings
+    document.querySelectorAll(".theme-btn").forEach((b) => {
+      b.addEventListener("click", () => applyTheme(b.dataset.themeChoice));
+    });
+
+    const helpModal = document.getElementById("helpModal");
+    document.getElementById("openHelpBtn").addEventListener("click", () => helpModal.classList.remove("hidden"));
+    document.getElementById("closeHelpBtn").addEventListener("click", () => helpModal.classList.add("hidden"));
+    document.getElementById("closeHelpBtn2").addEventListener("click", () => helpModal.classList.add("hidden"));
+    helpModal.addEventListener("click", (e) => {
+      if (e.target === helpModal) helpModal.classList.add("hidden");
+    });
+
+    const messageInput = document.getElementById("messageText");
+    const charCount = document.getElementById("charCount");
+    messageInput.addEventListener("input", () => {
+      charCount.textContent = messageInput.value.length + " / 400";
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        messageInput.value = b.dataset.text;
+        charCount.textContent = messageInput.value.length + " / 400";
+        messageInput.focus();
+      });
+    });
+
+    document.getElementById("builderForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const m = messageInput.value.trim();
+      if (!m) {
+        showToast("لطفاً اول متن پیام رو بنویس!");
+        messageInput.focus();
+        return;
+      }
+
+      // Omit default values so links are shorter!
+      const compact = { m };
+      const y = document.getElementById("yesLabel").value.trim();
+      const n = document.getElementById("noLabel").value.trim();
+      const c = document.getElementById("celebrateText").value.trim();
+      const f = document.getElementById("senderName").value.trim();
+      const d = document.getElementById("dodgeToggle").checked;
+
+      if (y && y !== DEFAULT_YES) compact.y = y;
+      if (n && n !== DEFAULT_NO) compact.n = n;
+      if (c && c !== DEFAULT_CELEB) compact.c = c;
+      if (f) compact.f = f;
+      if (selectedTheme !== "galaxy") compact.t = selectedTheme;
+      if (d) compact.d = 1;
+
+      currentPayload = {
+        m,
+        y: y || DEFAULT_YES,
+        n: n || DEFAULT_NO,
+        c: c || DEFAULT_CELEB,
+        f,
+        t: selectedTheme,
+        d: d ? 1 : 0
+      };
+
+      const encoded = encodePayload(compact);
+      const base = window.location.href.split("#")[0].split("?")[0];
+      const url = base + "#m=" + encoded;
+
+      document.getElementById("generatedUrl").value = url;
+      document.getElementById("whatsappShareBtn").href = "https://wa.me/?text=" + encodeURIComponent("یه پیام برات دارم ✨\n" + url);
+      document.getElementById("telegramShareBtn").href = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent("یه پیام برات دارم ✨");
+      document.getElementById("linkResult").classList.remove("hidden");
+      showToast("لینک اختصاصی ساخته شد ✨");
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+      const input = document.getElementById("generatedUrl");
+      if (!input.value) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(input.value);
+        } else {
+          input.select();
+          document.execCommand("copy");
+        }
+      } catch (_) {
+        input.select();
+        document.execCommand("copy");
+      }
+      showToast("لینک کپی شد!");
+    });
+
+    document.getElementById("previewAsRecipientBtn").addEventListener("click", () => {
+      if (currentPayload) openRecipientMode(currentPayload, true);
+    });
+
+    document.getElementById("backToCreatorBtn").addEventListener("click", openCreatorMode);
+    document.getElementById("createOwnBtn").addEventListener("click", () => {
+      try {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      } catch (_) {}
+      openCreatorMode();
+    });
+
+    document.getElementById("noBtn").addEventListener("click", () => {
+      noClicks += 1;
+      const noBtn = document.getElementById("noBtn");
+      const yesBtn = document.getElementById("yesBtn");
+      const hint = document.getElementById("playfulHint");
+
+      const noScale = Math.max(0.24, 1 - noClicks * 0.14);
+      const noOpacity = Math.max(0.28, 1 - noClicks * 0.11);
+
+      let tx = 0;
+      let ty = 0;
+      if (currentPayload && currentPayload.d === 1) {
+        tx = (Math.random() - 0.5) * 90;
+        ty = (Math.random() - 0.5) * 44;
+      }
+
+      noBtn.style.transform = `translate(${tx.toFixed(0)}px, ${ty.toFixed(0)}px) scale(${noScale.toFixed(2)})`;
+      noBtn.style.opacity = noOpacity.toFixed(2);
+
+      noBtn.classList.remove("shake-no");
+      void noBtn.offsetWidth;
+      noBtn.classList.add("shake-no");
+
+      const yesScale = Math.min(2.2, 1 + noClicks * 0.18);
+      yesBtn.style.transform = `scale(${yesScale.toFixed(2)})`;
+      yesBtn.style.boxShadow = `0 0 ${22 + noClicks * 8}px var(--btn-glow)`;
+
+      hint.classList.remove("hidden");
+      hint.textContent = PLAYFUL_HINTS[(noClicks - 1) % PLAYFUL_HINTS.length];
+    });
+
+    document.getElementById("yesBtn").addEventListener("click", () => {
+      document.getElementById("questionCard").classList.add("hidden");
+      document.getElementById("celebrateCard").classList.remove("hidden");
+      startFx();
+    });
+
+    document.getElementById("moreSparklesBtn").addEventListener("click", fireConfetti);
+
+    function initFromUrl() {
+      const hash = window.location.hash || "";
+      const params = new URLSearchParams(window.location.search || "");
+      const raw = hash.startsWith("#m=") ? hash.slice(3) : (params.get("m") || "");
+      if (raw) {
+        try {
+          const decoded = decodePayload(raw);
+          if (decoded && decoded.m) {
+            openRecipientMode(decoded, false);
+            return;
+          }
+        } catch (_) {}
+      }
+      openCreatorMode();
+    }
+
+    window.addEventListener("hashchange", initFromUrl);
+    initFromUrl();
+  </script>
+</body>
+</html>
